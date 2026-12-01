@@ -1,0 +1,24 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.handlehaul/social-data",
+  "title": "HandleHaul",
+  "description": "Public Instagram and TikTok data: newest-first followers and following, posts, reels, transcripts.",
+  "version": "1.0.0",
+  "websiteUrl": "https://api.handlehaul.com/docs/mcp",
+  "repository": { "url": "https://github.com/handlehaul/handlehaul-mcp", "source": "github" },
+  "icons": [{ "src": "https://api.handlehaul.com/static/hh/icon.svg", "mimeType": "image/svg+xml" }],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.handlehaul.com/mcp",
+      "headers": [
+        {
+          "name": "X-Api-Key",
+          "description": "Your HandleHaul API key (kd_live_… or kd_test_… for sample data). Authorization: Bearer <key> also works. Get one at https://api.handlehaul.com/signup",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
