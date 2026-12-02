@@ -3,7 +3,7 @@
   "name": "com.handlehaul/social-data",
   "title": "HandleHaul",
   "description": "Public Instagram and TikTok data: newest-first followers and following, posts, reels, transcripts.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "websiteUrl": "https://api.handlehaul.com/docs/mcp",
   "repository": { "url": "https://github.com/handlehaul/handlehaul-mcp", "source": "github" },
   "icons": [{ "src": "https://api.handlehaul.com/static/hh/icon.svg", "mimeType": "image/svg+xml" }],
