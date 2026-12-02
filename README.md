@@ -124,7 +124,7 @@ In an **AI Agent** workflow, add an **MCP Client Tool** node to the agent's tool
 | Credential: Value | your `kd_live_…` key |
 | Tools to Include | All, or pick the ones the workflow needs |
 
-The agent can then answer prompts like *"List the 25 newest followers of @nasa"*. For fixed, non-AI steps, an **HTTP Request** node calling the REST API (`https://api.handlehaul.com/v1/...` with the same `X-Api-Key` header) is cheaper and more predictable.
+The agent can then answer prompts like *"List the 25 newest followers of @nasa"*. For fixed, non-AI steps, an **HTTP Request** node calling the REST API (`https://api.handlehaul.com/v1/instagram/...` or `/v1/tiktok/...` with the same `X-Api-Key` header) is cheaper and more predictable.
 
 ### OpenAI Codex, Gemini CLI and others
 
