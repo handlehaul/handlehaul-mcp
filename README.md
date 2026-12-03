@@ -1,17 +1,17 @@
 # HandleHaul MCP server
 
-**A hosted MCP server for public Instagram and TikTok data.** Connect Claude, Cursor, VS Code Copilot, Windsurf, n8n or any MCP client and ask in plain words. The assistant calls HandleHaul's 50 read-only tools and answers from live public data: profiles, followers and following in Instagram's real newest-first order, posts, reels, stories, comments, likers, hashtags, sounds, search and TikTok transcripts.
+**A hosted MCP server for public Instagram and TikTok creator data.** Connect Claude, Cursor, VS Code Copilot, Windsurf, n8n or any MCP client and ask in plain words. The assistant calls HandleHaul's 54 read-only tools and answers from live public data: creator profiles, posts, reels, view and engagement counts, comments, likers, stories, hashtags, sounds, search, TikTok transcripts, and followers and following in Instagram's real newest-first order.
 
 - **URL:** `https://api.handlehaul.com/mcp` (streamable HTTP, stateless; nothing to install or run)
-- **Auth:** `X-Api-Key: kd_live_…` header, or `Authorization: Bearer kd_live_…`. Get a key at <https://api.handlehaul.com/signup>.
-- **Sandbox:** a `kd_test_…` key returns sample data at no cost, so you can test the setup first.
-- **Price:** each tool call is one API call, billed like the REST call behind it: 1 credit per successful call (one page of a list). A username that has to be looked up adds 1 credit, so numeric ids are cheapest. Cache hits and errors are free. See <https://handlehaul.com/pricing>.
+- **Auth:** `X-Api-Key: hh_live_…` header, or `Authorization: Bearer hh_live_…`. Get a key at <https://api.handlehaul.com/signup>.
+- **Sandbox:** an `hh_test_…` key returns sample data at no cost, so you can test the setup first.
+- **Price:** each tool call is one API call, billed like the REST call behind it: 1 credit per successful call (one page of a list). A username that has to be looked up adds 1 credit, so numeric ids are cheaper. Cache hits and errors are free. See <https://handlehaul.com/pricing>.
 - **Public data only.** Private accounts answer `private_account`, free.
 - **Docs:** <https://api.handlehaul.com/docs/mcp> (Markdown: [`/docs/mcp.md`](https://api.handlehaul.com/docs/mcp.md)) · REST API: <https://api.handlehaul.com/docs> · Status: <https://api.handlehaul.com/status>
 
 Ask things like:
 
-> *"Who did @natgeo follow most recently?"* · *"Show the 10 newest followers of @nasa"* · *"Get the transcript of this TikTok and turn it into a 30-second script"* · *"Pull TikToks under #coldbrew and rank them by views"*
+> *"Which of @natgeo's last 12 reels got the most views, and how does that compare with its follower count?"* · *"Pull TikToks under #coldbrew and rank them by views"* · *"Get the transcript of this TikTok and turn it into a 30-second script"* · *"Show the 10 newest followers of @nasa"*
 
 This repository holds the setup guide and the registry metadata ([`server.json`](server.json)). The server itself is hosted by HandleHaul; nothing here needs to run.
 
@@ -52,7 +52,7 @@ Type `/mcp` in Claude Code to check the connection.
     "handlehaul": {
       "command": "npx",
       "args": ["-y", "mcp-remote", "https://api.handlehaul.com/mcp", "--header", "X-Api-Key:${HANDLEHAUL_API_KEY}"],
-      "env": { "HANDLEHAUL_API_KEY": "kd_live_your_key" }
+      "env": { "HANDLEHAUL_API_KEY": "hh_live_your_key" }
     }
   }
 }
@@ -121,7 +121,7 @@ In an **AI Agent** workflow, add an **MCP Client Tool** node to the agent's tool
 | Server Transport | HTTP Streamable |
 | Authentication | Header Auth |
 | Credential: Name | `X-Api-Key` |
-| Credential: Value | your `kd_live_…` key |
+| Credential: Value | your `hh_live_…` key |
 | Tools to Include | All, or pick the ones the workflow needs |
 
 The agent can then answer prompts like *"List the 25 newest followers of @nasa"*. For fixed, non-AI steps, an **HTTP Request** node calling the REST API (`https://api.handlehaul.com/v1/instagram/...` or `/v1/tiktok/...` with the same `X-Api-Key` header) is cheaper and more predictable.
@@ -155,6 +155,7 @@ All tools are read-only and cover public accounts only. Every answer carries `me
 | `search_users` | Find accounts by name or username (up to about 40 results). | 1 |
 | `get_account_details` | When an account joined (month and year), its country and how many times it changed username. | 1 |
 | `get_similar_accounts` | Accounts Instagram considers similar (up to about 80). | 1 |
+| `search_following` | Search the accounts an account follows by username or name, without paging the whole list ("does @a follow @b?"). | 1 / page |
 
 ### Instagram: posts, reels and comments
 
@@ -170,6 +171,9 @@ All tools are read-only and cover public accounts only. Every answer carries `me
 | `get_comment_replies` | Replies to a comment. | 1 / page |
 | `get_comment_likers` | Accounts that liked a comment. | 1 / page |
 | `get_post_likers` | Accounts that liked a post, about 100 per page. | 1 / page |
+| `get_all_post_likers` | Up to about 1,000 accounts that liked a post, in one call. | 1 / page |
+| `search_posts` | Posts and reels for a keyword, as Instagram ranks them in its top search results, about 10 per page. | 1 / page |
+| `get_post_embed` | Embed data (oEmbed) for a post or reel URL: author, media id, thumbnail and embed HTML; also resolves instagram.com/s/ share links. | 1 |
 
 ### Instagram: stories and highlights
 
