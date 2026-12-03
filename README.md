@@ -1,6 +1,6 @@
-# HandleHaul MCP server
+# HandleHaul: Instagram & TikTok MCP server
 
-**A hosted MCP server for public Instagram and TikTok creator data.** Connect Claude, Cursor, VS Code Copilot, Windsurf, n8n or any MCP client and ask in plain words. The assistant calls HandleHaul's 54 read-only tools and answers from live public data: creator profiles, posts, reels, view and engagement counts, comments, likers, stories, hashtags, sounds, search, TikTok transcripts, and followers and following in Instagram's real newest-first order.
+**Instagram & TikTok MCP server, hosted by HandleHaul, for public creator data.** Connect Claude, Cursor, VS Code Copilot, Windsurf, n8n or any MCP client and ask in plain words. The assistant calls HandleHaul's 54 read-only tools and answers from live public data: creator profiles, posts, reels, view and engagement counts, comments, likers, stories, hashtags, sounds, search, TikTok transcripts, and followers and following in Instagram's real newest-first order.
 
 - **URL:** `https://api.handlehaul.com/mcp` (streamable HTTP, stateless; nothing to install or run)
 - **Auth:** `X-Api-Key: hh_live_…` header, or `Authorization: Bearer hh_live_…`. Get a key at <https://api.handlehaul.com/signup>.
@@ -14,6 +14,10 @@ Ask things like:
 > *"Which of @natgeo's last 12 reels got the most views, and how does that compare with its follower count?"* · *"Pull TikToks under #coldbrew and rank them by views"* · *"Get the transcript of this TikTok and turn it into a 30-second script"* · *"Show the 10 newest followers of @nasa"*
 
 This repository holds the setup guide and the registry metadata ([`server.json`](server.json)). The server itself is hosted by HandleHaul; nothing here needs to run.
+
+## Try it on Glama
+
+HandleHaul is listed on Glama: browse the tools and test the server in the MCP Inspector without installing anything: <https://glama.ai/mcp/connectors/com.handlehaul/social-data>
 
 ## Setup
 
