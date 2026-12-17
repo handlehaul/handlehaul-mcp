@@ -1,19 +1,21 @@
 <a href="https://handlehaul.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/handlehaul/handlehaul-mcp/main/.github/assets/logo-on-dark.png"><img src="https://raw.githubusercontent.com/handlehaul/handlehaul-mcp/main/.github/assets/logo.png" alt="HandleHaul" width="233" height="48"></picture></a>
 
-# HandleHaul: Instagram & TikTok MCP server
+# HandleHaul: social media data MCP server
 
-**Instagram & TikTok MCP server, hosted by HandleHaul, for public creator data.** Connect Claude, Cursor, VS Code Copilot, Windsurf, n8n or any MCP client and ask in plain words. The assistant calls HandleHaul's 81 read-only tools and answers from live public data: creator profiles, posts, reels, long-form videos, view and engagement counts, post insights, comments, likers, stories, Add Yours stickers, hashtags, sounds, search, TikTok transcripts, and followers and following in Instagram's real newest-first order.
+**Instagram & TikTok MCP server, hosted by HandleHaul, for public social media data, with YouTube, Reddit, X, Telegram, Bluesky and Pinterest in beta.** Connect Claude, Cursor, VS Code Copilot, Windsurf, n8n or any MCP client and ask in plain words. The assistant calls HandleHaul's 81 read-only tools and answers from live public data: creator profiles, posts, reels, long-form videos, view and engagement counts, post insights, comments, likers, stories, Add Yours stickers, hashtags, sounds, search, TikTok and YouTube transcripts, followers and following in Instagram's real newest-first order, plus YouTube channels and videos, Reddit subreddits and threads, X profiles and posts, Telegram channel posts, Bluesky profiles and Pinterest pins.
+
+Instagram and TikTok are generally available. The beta platforms use the same key, the same response envelope and the same credits; beta means the tools and fields are stable enough to build on, and fields may still be added.
 
 - **URL:** `https://api.handlehaul.com/mcp` (streamable HTTP, stateless; nothing to install or run)
 - **Auth:** `X-Api-Key: hh_live_…` header, or `Authorization: Bearer hh_live_…`. Get a key at <https://api.handlehaul.com/signup>.
 - **Sandbox:** an `hh_test_…` key returns sample data at no cost, so you can test the setup first.
-- **Price:** each tool call is one API call, billed like the REST call behind it: 1 credit per successful call (one page of a list). A username that has to be looked up adds 1 credit, so numeric ids are cheaper. Cache hits and errors are free. See <https://handlehaul.com/pricing>.
+- **Price:** each tool call is one API call, billed like the REST call behind it: 1 credit per successful call (one page of a list), on every platform. A username that has to be looked up adds 1 credit, so numeric ids are cheaper. Cache hits and errors are free. Plans, or pay as you go from $20 at $2.50 per 1,000 calls with no plan needed; credits are kept until used. See <https://handlehaul.com/pricing>.
 - **Public data only.** Private accounts answer `403 private_account`, free.
 - **Docs:** <https://api.handlehaul.com/docs/mcp> (Markdown: [`/docs/mcp.md`](https://api.handlehaul.com/docs/mcp.md)) · REST API: <https://api.handlehaul.com/docs> · Status: <https://api.handlehaul.com/status>
 
 Ask things like:
 
-> *"Which of @natgeo's last 12 reels got the most views, and how does that compare with its follower count?"* · *"Pull TikToks under #coldbrew and rank them by views"* · *"Get the transcript of this TikTok and turn it into a 30-second script"* · *"Show the 10 newest followers of @nasa"*
+> *"Which of @natgeo's last 12 reels got the most views, and how does that compare with its follower count?"* · *"Pull TikToks under #coldbrew and rank them by views"* · *"Get the transcript of this TikTok and turn it into a 30-second script"* · *"Show the 10 newest followers of @nasa"* · *"Summarise this YouTube video from its transcript"* · *"What are the top posts in r/espresso this week?"*
 
 This repository holds the setup guide and the registry metadata ([`server.json`](server.json)). The server itself is hosted by HandleHaul; nothing here needs to run.
 
@@ -130,7 +132,7 @@ In an **AI Agent** workflow, add an **MCP Client Tool** node to the agent's tool
 | Credential: Value | your `hh_live_…` key |
 | Tools to Include | All, or pick the ones the workflow needs |
 
-The agent can then answer prompts like *"List the 25 newest followers of @nasa"*. For fixed, non-AI steps, an **HTTP Request** node calling the REST API (`https://api.handlehaul.com/v1/instagram/...` or `/v1/tiktok/...` with the same `X-Api-Key` header) is cheaper and more predictable.
+The agent can then answer prompts like *"List the 25 newest followers of @nasa"*. For fixed, non-AI steps, an **HTTP Request** node calling the REST API (`https://api.handlehaul.com/v1/instagram/...`, `/v1/tiktok/...`, `/v1/youtube/...` and so on, with the same `X-Api-Key` header) is cheaper and more predictable.
 
 ### OpenAI Codex, Gemini CLI and others
 
@@ -233,9 +235,49 @@ All tools are read-only and cover public accounts only. Every answer carries `me
 | `tiktok_get_hashtag_posts` | Posts under a hashtag, up to 30 per page. | 1 / page |
 | `tiktok_search` | Search by keyword: top, users, videos, photo posts, live or sounds, with an optional country. | 1 / page |
 
-### Beta platforms
+### YouTube (beta)
 
-Plus beta tools for YouTube, Reddit, X, Telegram, Bluesky and Pinterest (`youtube_*`, `reddit_*`, `x_*`, `telegram_*`, `bluesky_*`, `pinterest_*`), listed in the server's `tools/list`.
+| Tool | What it returns | Credits |
+|---|---|---|
+| `youtube_get_channel` | A channel by @handle, UC… id or URL: title, handle, description, subscriber, view and video counts, avatar and banner. | 1 |
+| `youtube_get_channel_videos` | A channel's latest videos (about 30) or Shorts (up to about 48), newest first, one page. | 1 |
+| `youtube_get_playlist` | Videos in a playlist, up to 50, one page. | 1 |
+| `youtube_get_video` | One video or Short by id or URL: title, description, date, duration, tags and counts. | 1 |
+| `youtube_get_comments` | Comments on a video, top or newest first, about 20 per page. | 1 / page |
+| `youtube_get_comment_replies` | Replies to a comment, oldest first. | 1 / page |
+| `youtube_get_transcript` | Transcript from the video's captions, with timed segments. | 1 |
+| `youtube_search` | Search for videos, channels or playlists, 20 per page. | 1 / page |
+
+### Reddit (beta)
+
+| Tool | What it returns | Credits |
+|---|---|---|
+| `reddit_get_subreddit` | A subreddit: name, id, description, weekly visitors and weekly contributions. | 1 |
+| `reddit_get_subreddit_posts` | Posts in a subreddit, hot, new, top (by hour, day, week, month, year or all) or rising, up to 100 in one call. | 1 |
+| `reddit_get_post_comments` | Comments on a post, replies included, up to 100 in one call. | 1 |
+| `reddit_get_user` | A Reddit account: post and comment karma, cake day and avatar. | 1 |
+| `reddit_search` | Search posts by keyword, up to 100 results in one call. | 1 |
+
+### X (beta)
+
+| Tool | What it returns | Credits |
+|---|---|---|
+| `x_get_user` | A public X (Twitter) profile: name, bio, verification and exact follower, following and post counts. | 1 |
+| `x_get_user_posts` | An account's latest posts and reposts, with likes, views, media and links. | 1 / page |
+| `x_get_post` | One post by id or link: full text, author, counts, media, and the post it quotes or reposts. | 1 |
+
+### Telegram, Bluesky and Pinterest (beta)
+
+| Tool | What it returns | Credits |
+|---|---|---|
+| `telegram_get_channel_posts` | Posts of a public Telegram channel, newest first, about 20 per page: text, date and views. | 1 / page |
+| `bluesky_get_user` | A Bluesky profile by handle, did:plc id or link: name, bio, avatar and follower, following and post counts. | 1 |
+| `bluesky_get_user_posts` | An account's posts and reposts, newest first, up to 100 per page. | 1 / page |
+| `bluesky_get_user_followers` | An account's followers, up to 100 per page. | 1 / page |
+| `pinterest_get_user` | A Pinterest profile: name, bio, website and follower, board and pin counts. | 1 |
+| `pinterest_search` | Search pins by keyword, about 20 per page, with full-size images. | 1 / page |
+
+Platform pages in the REST docs: [YouTube](https://api.handlehaul.com/docs/youtube-api), [Reddit](https://api.handlehaul.com/docs/reddit-api), [X](https://api.handlehaul.com/docs/x-api), [Telegram](https://api.handlehaul.com/docs/telegram-api), [Bluesky](https://api.handlehaul.com/docs/bluesky-api), [Pinterest](https://api.handlehaul.com/docs/pinterest-api).
 
 ### Utilities
 
@@ -271,4 +313,4 @@ Tool calls share your account's [rate limits](https://api.handlehaul.com/docs/ra
 
 MIT for the contents of this repository (docs and metadata). Use of the hosted API is subject to the [HandleHaul API terms](https://api.handlehaul.com/terms) and [acceptable use policy](https://api.handlehaul.com/docs/acceptable-use).
 
-HandleHaul is operated by Oxynlabs, LLC.
+HandleHaul is operated by Oxynlabs, LLC and is not affiliated with Instagram, Meta, TikTok, YouTube, Google, Reddit, X, Telegram, Bluesky or Pinterest.
