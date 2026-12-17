@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.handlehaul/social-data",
   "title": "HandleHaul",
-  "description": "Public Instagram + TikTok data for agents: creators, videos, comments, transcripts, followers.",
+  "description": "Public social data for agents: Instagram, TikTok, plus YouTube, Reddit, X and more in beta.",
   "version": "1.0.1",
   "websiteUrl": "https://api.handlehaul.com/docs/mcp",
   "repository": { "url": "https://github.com/handlehaul/handlehaul-mcp", "source": "github" },
