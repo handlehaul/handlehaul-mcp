@@ -2,7 +2,7 @@
 
 # HandleHaul: Instagram & TikTok MCP server
 
-**Instagram & TikTok MCP server, hosted by HandleHaul, for public creator data.** Connect Claude, Cursor, VS Code Copilot, Windsurf, n8n or any MCP client and ask in plain words. The assistant calls HandleHaul's 59 read-only tools and answers from live public data: creator profiles, posts, reels, long-form videos, view and engagement counts, post insights, comments, likers, stories, Add Yours stickers, hashtags, sounds, search, TikTok transcripts, and followers and following in Instagram's real newest-first order.
+**Instagram & TikTok MCP server, hosted by HandleHaul, for public creator data.** Connect Claude, Cursor, VS Code Copilot, Windsurf, n8n or any MCP client and ask in plain words. The assistant calls HandleHaul's 81 read-only tools and answers from live public data: creator profiles, posts, reels, long-form videos, view and engagement counts, post insights, comments, likers, stories, Add Yours stickers, hashtags, sounds, search, TikTok transcripts, and followers and following in Instagram's real newest-first order.
 
 - **URL:** `https://api.handlehaul.com/mcp` (streamable HTTP, stateless; nothing to install or run)
 - **Auth:** `X-Api-Key: hh_live_…` header, or `Authorization: Bearer hh_live_…`. Get a key at <https://api.handlehaul.com/signup>.
@@ -232,6 +232,10 @@ All tools are read-only and cover public accounts only. Every answer carries `me
 | `tiktok_get_hashtag` | One hashtag: id, post count and view count. | 1 |
 | `tiktok_get_hashtag_posts` | Posts under a hashtag, up to 30 per page. | 1 / page |
 | `tiktok_search` | Search by keyword: top, users, videos, photo posts, live or sounds, with an optional country. | 1 / page |
+
+### Beta platforms
+
+Plus beta tools for YouTube, Reddit, X, Telegram, Bluesky and Pinterest (`youtube_*`, `reddit_*`, `x_*`, `telegram_*`, `bluesky_*`, `pinterest_*`), listed in the server's `tools/list`.
 
 ### Utilities
 
