@@ -2,7 +2,7 @@
 
 # HandleHaul: social media data MCP server
 
-**Instagram & TikTok MCP server, hosted by HandleHaul, for public social media data, with YouTube, Reddit, X, Telegram, Bluesky and Pinterest in beta.** Connect Claude, Cursor, VS Code Copilot, Windsurf, n8n or any MCP client and ask in plain words. The assistant calls HandleHaul's 76 read-only tools and answers from live public data: creator profiles, posts, reels, view and engagement counts, comments, likers, stories, hashtags, sounds, search, TikTok and YouTube transcripts, followers and following in Instagram's real newest-first order, plus YouTube channels and videos, Reddit subreddits and threads, X profiles and posts, Telegram channel posts, Bluesky profiles and Pinterest pins.
+**Instagram & TikTok MCP server, hosted by HandleHaul, for public social media data, with YouTube, Reddit, X, Telegram, Bluesky and Pinterest in beta.** Connect Claude, Cursor, VS Code Copilot, Windsurf, n8n or any MCP client and ask in plain words. The assistant calls HandleHaul's 81 read-only tools and answers from live public data: creator profiles, posts, reels, long-form videos, view and engagement counts, post insights, comments, likers, stories, Add Yours stickers, hashtags, sounds, search, TikTok and YouTube transcripts, followers and following in Instagram's real newest-first order, plus YouTube channels and videos, Reddit subreddits and threads, X profiles and posts, Telegram channel posts, Bluesky profiles and Pinterest pins.
 
 Instagram and TikTok are generally available. The beta platforms use the same key, the same response envelope and the same credits; beta means the tools and fields are stable enough to build on, and fields may still be added.
 
@@ -10,7 +10,7 @@ Instagram and TikTok are generally available. The beta platforms use the same ke
 - **Auth:** `X-Api-Key: hh_live_…` header, or `Authorization: Bearer hh_live_…`. Get a key at <https://api.handlehaul.com/signup>.
 - **Sandbox:** an `hh_test_…` key returns sample data at no cost, so you can test the setup first.
 - **Price:** each tool call is one API call, billed like the REST call behind it: 1 credit per successful call (one page of a list), on every platform. A username that has to be looked up adds 1 credit, so numeric ids are cheaper. Cache hits and errors are free. Plans, or pay as you go from $20 at $2.50 per 1,000 calls with no plan needed; credits are kept until used. See <https://handlehaul.com/pricing>.
-- **Public data only.** Private accounts answer `private_account`, free.
+- **Public data only.** Private accounts answer `403 private_account`, free.
 - **Docs:** <https://api.handlehaul.com/docs/mcp> (Markdown: [`/docs/mcp.md`](https://api.handlehaul.com/docs/mcp.md)) · REST API: <https://api.handlehaul.com/docs> · Status: <https://api.handlehaul.com/status>
 
 Ask things like:
@@ -162,7 +162,7 @@ All tools are read-only and cover public accounts only. Every answer carries `me
 | `get_followers` | Accounts that follow an account, newest follower first, up to 25 per page. | 1 / page |
 | `search_users` | Find accounts by name or username (up to about 40 results). | 1 |
 | `get_account_details` | When an account joined (month and year), its country and how many times it changed username. | 1 |
-| `get_similar_accounts` | Accounts Instagram considers similar (up to about 80). | 1 |
+| `get_similar_accounts` | Accounts Instagram considers similar (up to about 80). With `with_posts: true`, up to 30, each with thumbnails of its latest posts and why Instagram suggests it, same price. | 1 |
 | `search_following` | Search the accounts an account follows by username or name, without paging the whole list ("does @a follow @b?"). | 1 / page |
 
 ### Instagram: posts, reels and comments
@@ -173,17 +173,19 @@ All tools are read-only and cover public accounts only. Every answer carries `me
 | `get_reels` | Reels, newest first (`sort: recent`) or most viewed (`sort: views`), with view counts and video URLs. | 1 / page |
 | `get_tagged_posts` | Posts the account is tagged in. | 1 / page |
 | `get_reposts` | Posts the account reposted. | 1 / page |
+| `get_longform_videos` | Long-form videos from the profile's Features tab (separate from posts and reels): title, duration, counts and video URL. Most accounts have none. | 1 / page |
 | `get_post` | One post or reel by shortcode, id or URL: caption, date, counts, media, owner, location and audio. | 1 |
 | `get_post_stats` | Like, comment and view counts for 1 to 20 posts in one call. | 1 |
-| `get_comments` | Comments on a post, top first or newest first, about 15 per page. | 1 / page |
+| `get_post_insights` | Public insight fields of one post: like and comment counts, media type, creation time, and whether it has run as a boosted ad. | 1 |
+| `get_comments` | Comments on a post, top first, newest first or verified accounts first, about 15 per page. | 1 / page |
 | `get_comment_replies` | Replies to a comment. | 1 / page |
 | `get_comment_likers` | Accounts that liked a comment. | 1 / page |
 | `get_post_likers` | Accounts that liked a post, about 100 per page. | 1 / page |
-| `get_all_post_likers` | Up to about 1,000 accounts that liked a post, in one call. | 1 / page |
+| `get_all_post_likers` | Accounts that liked a post, in one call: Instagram returns at most about 100 (up to about 200 on some posts), not the whole list on popular posts. `meta.truncated` says whether the list is partial (null when the post hides its like count). | 1 |
 | `search_posts` | Posts and reels for a keyword, as Instagram ranks them in its top search results, about 10 per page. | 1 / page |
 | `get_post_embed` | Embed data (oEmbed) for a post or reel URL: author, media id, thumbnail and embed HTML; also resolves instagram.com/s/ share links. | 1 |
 
-### Instagram: stories and highlights
+### Instagram: stories, highlights and Add Yours
 
 | Tool | What it returns | Credits |
 |---|---|---|
@@ -191,6 +193,9 @@ All tools are read-only and cover public accounts only. Every answer carries `me
 | `get_story` | One story by numeric id. | 1 |
 | `get_highlights` | Story highlights (id, title, item count, cover). | 1 |
 | `get_highlight_stories` | The stories inside one highlight. | 1 / page |
+| `get_add_yours_template` | An Add Yours sticker template (its id is `add_yours.template_id` on a story): who started it, its prompt and when. | 1 |
+| `get_add_yours_participants` | Accounts whose live story uses an Add Yours template. | 1 / page |
+| `get_add_yours_stories` | The Add Yours stories of up to 20 participants in one call. | 1 |
 
 ### Instagram: hashtags, places and audio
 
