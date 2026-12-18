@@ -2,7 +2,7 @@
 
 # HandleHaul: social media data MCP server
 
-**Instagram & TikTok MCP server, hosted by HandleHaul, for public social media data, with YouTube, Reddit, X, Telegram, Bluesky and Pinterest in beta.** Connect Claude, Cursor, VS Code Copilot, Windsurf, n8n or any MCP client and ask in plain words. The assistant calls HandleHaul's 81 read-only tools and answers from live public data: creator profiles, posts, reels, long-form videos, view and engagement counts, post insights, comments, likers, stories, Add Yours stickers, hashtags, sounds, search, TikTok and YouTube transcripts, followers and following in Instagram's real newest-first order, plus YouTube channels and videos, Reddit subreddits and threads, X profiles and posts, Telegram channel posts, Bluesky profiles and Pinterest pins.
+**Instagram & TikTok MCP server, hosted by HandleHaul, for public social media data, with YouTube, Reddit, X, Telegram, Bluesky, Pinterest, Threads, Twitch, Snapchat, Facebook, SoundCloud and Linktree in beta.** Connect Claude, Cursor, VS Code Copilot, Windsurf, n8n or any MCP client and ask in plain words. The assistant calls HandleHaul's 94 read-only tools and answers from live public data: creator profiles, posts, reels, long-form videos, view and engagement counts, post insights, comments, likers, stories, Add Yours stickers, hashtags, sounds, search, TikTok and YouTube transcripts, followers and following in Instagram's real newest-first order, plus YouTube channels and videos, Reddit subreddits and threads, X profiles and posts, Telegram channel posts, Bluesky profiles, Pinterest pins, Threads profiles and posts, Twitch channels and videos, Snapchat profiles and Spotlight videos, Facebook Pages, SoundCloud profiles and Linktree pages.
 
 Instagram and TikTok are generally available. The beta platforms use the same key, the same response envelope and the same credits; beta means the tools and fields are stable enough to build on, and fields may still be added.
 
@@ -277,7 +277,30 @@ All tools are read-only and cover public accounts only. Every answer carries `me
 | `pinterest_get_user` | A Pinterest profile: name, bio, website and follower, board and pin counts. | 1 |
 | `pinterest_search` | Search pins by keyword, about 20 per page, with full-size images. | 1 / page |
 
-Platform pages in the REST docs: [YouTube](https://api.handlehaul.com/docs/youtube-api), [Reddit](https://api.handlehaul.com/docs/reddit-api), [X](https://api.handlehaul.com/docs/x-api), [Telegram](https://api.handlehaul.com/docs/telegram-api), [Bluesky](https://api.handlehaul.com/docs/bluesky-api), [Pinterest](https://api.handlehaul.com/docs/pinterest-api).
+### Threads (beta)
+
+| Tool | What it returns | Credits |
+|---|---|---|
+| `threads_get_user` | A public Threads profile by username or link: name, bio, bio links, avatar, verification, private flag and exact follower count. | 1 |
+| `threads_get_user_posts` | An account's latest few posts (usually 4 to 6, one page, no older pages), newest first: text, date, likes, replies, reposts, quotes, shares and media. | 1 |
+| `threads_get_post` | One post by its full threads.com link: text, date, counts, views and media, plus the author's follow-up posts and the top replies Threads shows first (up to about 30). | 1 |
+| `threads_search` | Search posts by keyword, about 10, one page, in Threads' own order. | 1 |
+| `threads_search_users` | Find accounts by username or display name, up to 10, one page. | 1 |
+
+### Twitch, Snapchat, Facebook, SoundCloud and Linktree (beta)
+
+| Tool | What it returns | Credits |
+|---|---|---|
+| `twitch_get_channel` | A Twitch channel by name or link: bio, exact follower count, partner status, whether it is live now, its last stream, social links, latest past broadcasts and clips, top clips and similar channels. | 1 |
+| `twitch_get_channel_videos` | A channel's videos, 20 per page, newest or most viewed first, optionally only past broadcasts, highlights or uploads: title, date, duration, views and game. | 1 / page |
+| `snapchat_get_user` | A public Snapchat profile by username or link: name, bio, website, category, subscriber count, related accounts, and when Snapchat shows them, highlights and Spotlight videos. | 1 |
+| `snapchat_get_spotlight` | One Spotlight video by id or link: creator, caption, date, video and poster image, and views, likes, comments and shares. | 1 |
+| `facebook_get_profile` | A public Facebook Page or profile by name or link: category, verification, bio, intro lines, website, email, phone, address, followers (as Facebook rounds them) and rating. | 1 |
+| `facebook_search_pages` | Pages matching a name, up to 15, one page: category, verification, exact like count and the linked Instagram account with its follower count. | 1 |
+| `soundcloud_get_user` | A public SoundCloud profile by username or link: name, bio, city, country, verification and exact follower / following / track / playlist / like counts. | 1 |
+| `linktree_get_user` | A public Linktree page by username or link: name, bio, avatar, every link in page order (title, URL, type) and the social links. | 1 |
+
+Platform pages in the REST docs: [YouTube](https://api.handlehaul.com/docs/youtube-api), [Reddit](https://api.handlehaul.com/docs/reddit-api), [X](https://api.handlehaul.com/docs/x-api), [Telegram](https://api.handlehaul.com/docs/telegram-api), [Bluesky](https://api.handlehaul.com/docs/bluesky-api), [Pinterest](https://api.handlehaul.com/docs/pinterest-api), [Threads](https://api.handlehaul.com/docs/threads-api), [Twitch](https://api.handlehaul.com/docs/twitch-api), [Snapchat](https://api.handlehaul.com/docs/snapchat-api), [Facebook](https://api.handlehaul.com/docs/facebook-api), [SoundCloud](https://api.handlehaul.com/docs/soundcloud-api), [Linktree](https://api.handlehaul.com/docs/linktree-api).
 
 ### Utilities
 
@@ -313,4 +336,4 @@ Tool calls share your account's [rate limits](https://api.handlehaul.com/docs/ra
 
 MIT for the contents of this repository (docs and metadata). Use of the hosted API is subject to the [HandleHaul API terms](https://api.handlehaul.com/terms) and [acceptable use policy](https://api.handlehaul.com/docs/acceptable-use).
 
-HandleHaul is operated by Oxynlabs, LLC and is not affiliated with Instagram, Meta, TikTok, YouTube, Google, Reddit, X, Telegram, Bluesky or Pinterest.
+HandleHaul is operated by Oxynlabs, LLC and is not affiliated with Instagram, Meta, TikTok, YouTube, Google, Reddit, X, Telegram, Bluesky, Pinterest, Threads, Twitch, Snapchat, Facebook, SoundCloud or Linktree.
