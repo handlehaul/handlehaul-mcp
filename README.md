@@ -9,7 +9,7 @@ Instagram and TikTok are generally available. The beta platforms use the same ke
 - **URL:** `https://api.handlehaul.com/mcp` (streamable HTTP, stateless; nothing to install or run)
 - **Auth:** `X-Api-Key: hh_live_…` header, or `Authorization: Bearer hh_live_…`. Get a key at <https://api.handlehaul.com/signup>.
 - **Sandbox:** an `hh_test_…` key returns sample data at no cost, so you can test the setup first.
-- **Price:** each tool call is one API call, billed like the REST call behind it: 1 credit per successful call (one page of a list), on every platform. A username that has to be looked up adds 1 credit, so numeric ids are cheaper. Cache hits and errors are free. Plans, or pay as you go from $20 at $2.50 per 1,000 calls with no plan needed; credits are kept until used. See <https://handlehaul.com/pricing>.
+- **Price:** each tool call is one API call, billed like the REST call behind it: 1 credit per successful call (one page of a list), on every platform. A username that has to be looked up adds 1 credit, so numeric ids are cheaper. Errors are free. Plans, or pay as you go from $20 at $2.50 per 1,000 calls with no plan needed. Prepaid credits last 6 months from purchase, and unused plan credits roll over one month. See <https://handlehaul.com/pricing>.
 - **Public data only.** Private accounts answer `403 private_account`, free.
 - **Docs:** <https://api.handlehaul.com/docs/mcp> (Markdown: [`/docs/mcp.md`](https://api.handlehaul.com/docs/mcp.md)) · REST API: <https://api.handlehaul.com/docs> · Status: <https://api.handlehaul.com/status>
 
