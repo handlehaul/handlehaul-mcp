@@ -15,7 +15,7 @@ Instagram and TikTok are generally available. The beta platforms use the same ke
 
 Ask things like:
 
-> *"Which of @natgeo's last 12 reels got the most views, and how does that compare with its follower count?"* · *"Pull TikToks under #coldbrew and rank them by views"* · *"Get the transcript of this TikTok and turn it into a 30-second script"* · *"Show the 10 newest followers of @nasa"* · *"Summarise this YouTube video from its transcript"* · *"What are the top posts in r/espresso this week?"*
+> *"Which of @natgeo's last 12 reels got the most views, and how does that compare with its follower count?"* · *"Pull TikToks under #coldbrew and rank them by views"* · *"Get the transcript of this TikTok and turn it into a 30-second script"* · *"Does @natgeo follow @nasa?"* · *"Summarise this YouTube video from its transcript"* · *"What are the top posts in r/espresso this week?"*
 
 This repository holds the setup guide and the registry metadata ([`server.json`](server.json)). The server itself is hosted by HandleHaul; nothing here needs to run.
 
@@ -132,7 +132,7 @@ In an **AI Agent** workflow, add an **MCP Client Tool** node to the agent's tool
 | Credential: Value | your `hh_live_…` key |
 | Tools to Include | All, or pick the ones the workflow needs |
 
-The agent can then answer prompts like *"List the 25 newest followers of @nasa"*. For fixed, non-AI steps, an **HTTP Request** node calling the REST API (`https://api.handlehaul.com/v1/instagram/...`, `/v1/tiktok/...`, `/v1/youtube/...` and so on, with the same `X-Api-Key` header) is cheaper and more predictable.
+The agent can then answer prompts like *"List 25 followers of @nasa"*. For fixed, non-AI steps, an **HTTP Request** node calling the REST API (`https://api.handlehaul.com/v1/instagram/...`, `/v1/tiktok/...`, `/v1/youtube/...` and so on, with the same `X-Api-Key` header) is cheaper and more predictable.
 
 ### OpenAI Codex, Gemini CLI and others
 
@@ -158,8 +158,8 @@ All tools are read-only and cover public accounts only. Every answer carries `me
 | Tool | What it returns | Credits |
 |---|---|---|
 | `get_profile` | Public profile for a username or numeric id: name, bio, link, category, verified and private flags, follower / following / post counts, picture and the numeric user id. | 1 |
-| `get_following` | Accounts an account follows, in Instagram's real newest-first order (position 1 = most recent follow), about 200 per page. | 1 / page |
-| `get_followers` | Accounts that follow an account, newest follower first, up to 25 per page. | 1 / page |
+| `get_following` | Accounts an account follows, about 200 per page. No order is promised. | 1 / page |
+| `get_followers` | Accounts that follow an account, up to 25 per page. No order is promised. | 1 / page |
 | `search_users` | Find accounts by name or username (up to about 40 results). | 1 |
 | `get_account_details` | When an account joined (month and year), its country and how many times it changed username. | 1 |
 | `get_similar_accounts` | Accounts Instagram considers similar (up to about 80). With `with_posts: true`, up to 30, each with thumbnails of its latest posts and why Instagram suggests it, same price. | 1 |
@@ -309,7 +309,7 @@ Platform pages in the REST docs: [YouTube](https://api.handlehaul.com/docs/youtu
 | `resolve_instagram_url` | Any instagram.com link (profile, post, reel, story, highlight, hashtag, place, audio) turned into its type, ids and the tool to call next. | 0 |
 | `get_balance` | Your plan, credit balance, rate limits and this key's usage this month. | 0 |
 
-Prompts: `recent_follows` (who did an account recently follow) and `new_followers` (newest followers of an account). In Claude Code they appear as `/mcp__handlehaul__recent_follows` and `/mcp__handlehaul__new_followers`.
+Instagram follower and following lists do not promise an order: compare rows by `id`. If your product needs the latest follows first, [contact us](https://handlehaul.com/contact).
 
 The live tool list is always at <https://api.handlehaul.com/mcp/server-card> and in the server's own `tools/list`.
 
