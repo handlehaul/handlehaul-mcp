@@ -2,7 +2,7 @@
 
 Versions are those of the registry entry in [`server.json`](server.json).
 
-## 1.1.0 (unreleased)
+## 1.1.0 (2026-12-26)
 
 - 94 tools. New since 1.0.1, in beta: YouTube, Reddit, X, Telegram, Bluesky, Pinterest, Threads, Twitch, Snapchat, Facebook, SoundCloud and Linktree. New for Instagram: long videos, post insights, Add Yours, post search, search in a following list and all likers in one call.
 - New README: setup, errors, paging and a short line for each tool.
