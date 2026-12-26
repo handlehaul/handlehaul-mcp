@@ -1,31 +1,30 @@
 <a href="https://handlehaul.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/handlehaul/handlehaul-mcp/main/.github/assets/logo-on-dark.png"><img src="https://raw.githubusercontent.com/handlehaul/handlehaul-mcp/main/.github/assets/logo.png" alt="HandleHaul" width="233" height="48"></picture></a>
 
-# HandleHaul: social media data MCP server
+The [HandleHaul](https://handlehaul.com) MCP server: public social media data for AI assistants, from 14 platforms. It is hosted, so there is nothing to run. For Claude Code:
 
-**Instagram & TikTok MCP server, hosted by HandleHaul, for public social media data, with YouTube, Reddit, X, Telegram, Bluesky, Pinterest, Threads, Twitch, Snapchat, Facebook, SoundCloud and Linktree in beta.** Connect Claude, Cursor, VS Code Copilot, Windsurf, n8n or any MCP client and ask in plain words. The assistant calls HandleHaul's 94 read-only tools and answers from live public data: creator profiles, posts, reels, long-form videos, view and engagement counts, post insights, comments, likers, stories, Add Yours stickers, hashtags, sounds, search, TikTok and YouTube transcripts, followers and following, plus YouTube channels and videos, Reddit subreddits and threads, X profiles and posts, Telegram channel posts, Bluesky profiles, Pinterest pins, Threads profiles and posts, Twitch channels and videos, Snapchat profiles and Spotlight videos, Facebook Pages, SoundCloud profiles and Linktree pages.
+```bash
+claude mcp add --transport http handlehaul https://api.handlehaul.com/mcp \
+  --header "X-Api-Key: $HANDLEHAUL_API_KEY" --scope user
+```
 
-Instagram and TikTok are generally available. The beta platforms use the same key, the same response envelope and the same credits; beta means the tools and fields are stable enough to build on, and fields may still be added.
+Ask "How many followers does @natgeo have on Instagram?" and the assistant calls `get_profile`. The answer, shortened (sample data, from a test key):
 
-- **URL:** `https://api.handlehaul.com/mcp` (streamable HTTP, stateless; nothing to install or run)
-- **Auth:** `X-Api-Key: hh_live_…` header, or `Authorization: Bearer hh_live_…`. Get a key at <https://api.handlehaul.com/signup>.
-- **Sandbox:** an `hh_test_…` key returns sample data at no cost, so you can test the setup first.
-- **Price:** each tool call is one API call, billed like the REST call behind it: 1 credit per successful call (one page of a list), on every platform. A username that has to be looked up adds 1 credit, so numeric ids are cheaper. Errors are free. Plans, or pay as you go from $20 at $2.50 per 1,000 calls with no plan needed. Prepaid credits last 6 months from purchase, and unused plan credits roll over one month. See <https://handlehaul.com/pricing>.
-- **Public data only.** Private accounts answer `403 private_account`, free.
-- **Docs:** <https://api.handlehaul.com/docs/mcp> (Markdown: [`/docs/mcp.md`](https://api.handlehaul.com/docs/mcp.md)) · REST API: <https://api.handlehaul.com/docs> · Status: <https://api.handlehaul.com/status>
+```json
+{
+  "data": { "id": "87873026", "username": "natgeo", "is_private": false, "counts": { "followers": 34026, "following": 426, "posts": 56 } },
+  "meta": { "request_id": "req_...", "credits_charged": 0 }
+}
+```
 
-Ask things like:
+There are 94 read-only tools for Instagram and TikTok, and in beta for YouTube, Reddit, X, Telegram, Bluesky, Pinterest, Threads, Twitch, Snapchat, Facebook, SoundCloud and Linktree. Beta platforms may get new fields.
 
-> *"Which of @natgeo's last 12 reels got the most views, and how does that compare with its follower count?"* · *"Pull TikToks under #coldbrew and rank them by views"* · *"Get the transcript of this TikTok and turn it into a 30-second script"* · *"Does @natgeo follow @nasa?"* · *"Summarise this YouTube video from its transcript"* · *"What are the top posts in r/espresso this week?"*
+## API key
 
-This repository holds the setup guide and the registry metadata ([`server.json`](server.json)). The server itself is hosted by HandleHaul; nothing here needs to run.
+Create a key at [api.handlehaul.com/signup](https://api.handlehaul.com/signup). Send it as `X-Api-Key: <key>` or `Authorization: Bearer <key>`.
 
-## Try it on Glama
-
-HandleHaul is listed on Glama: browse the tools and test the server in the MCP Inspector without installing anything: <https://glama.ai/mcp/connectors/com.handlehaul/social-data>
+The key spends your credits. Keep it in an environment variable or in the secret store of your client, never in a file you commit. In the examples below, `HANDLEHAUL_API_KEY` is your key.
 
 ## Setup
-
-In every snippet, `HANDLEHAUL_API_KEY` is your key. Keep it in an environment variable or your client's secret store, never in a committed file.
 
 ### Claude Code
 
@@ -66,7 +65,7 @@ Type `/mcp` in Claude Code to check the connection.
 }
 ```
 
-On plans that offer request headers on custom connectors: Settings → Connectors → **Add custom connector**, URL `https://api.handlehaul.com/mcp`, authentication **No sign-in**, request header `x-api-key` with your key.
+If your plan has request headers on custom connectors, you can skip the file: open Settings, Connectors, **Add custom connector**, and use the URL `https://api.handlehaul.com/mcp`, authentication **No sign-in** and the request header `x-api-key` with your key.
 
 ### Cursor
 
@@ -129,10 +128,10 @@ In an **AI Agent** workflow, add an **MCP Client Tool** node to the agent's tool
 | Server Transport | HTTP Streamable |
 | Authentication | Header Auth |
 | Credential: Name | `X-Api-Key` |
-| Credential: Value | your `hh_live_…` key |
+| Credential: Value | your key |
 | Tools to Include | All, or pick the ones the workflow needs |
 
-The agent can then answer prompts like *"List 25 followers of @nasa"*. For fixed, non-AI steps, an **HTTP Request** node calling the REST API (`https://api.handlehaul.com/v1/instagram/...`, `/v1/tiktok/...`, `/v1/youtube/...` and so on, with the same `X-Api-Key` header) is cheaper and more predictable.
+For fixed steps without AI, use an **HTTP Request** node with the [REST API](https://api.handlehaul.com/docs) and the same header.
 
 ### OpenAI Codex, Gemini CLI and others
 
@@ -147,193 +146,221 @@ bearer_token_env_var = "HANDLEHAUL_API_KEY"
 gemini mcp add --transport http --header "X-Api-Key: $HANDLEHAUL_API_KEY" -s user handlehaul https://api.handlehaul.com/mcp
 ```
 
-Any other client: streamable HTTP transport, URL `https://api.handlehaul.com/mcp`, one header (`X-Api-Key` or `Authorization: Bearer`). The server is stateless: every request is a plain JSON-RPC `POST`, with no session and no SSE stream to hold open.
+Any other client: streamable HTTP, URL `https://api.handlehaul.com/mcp`, and one header, `X-Api-Key` or `Authorization: Bearer`. The server is stateless: each request is a JSON-RPC `POST`.
+
+## Errors
+
+A failed tool call returns a tool error with JSON the assistant can read. Failed calls are free.
+
+```json
+{
+  "error": {
+    "code": "private_account",
+    "message": "This account is private. The API only covers public accounts.",
+    "request_id": "req_...",
+    "docs": "https://api.handlehaul.com/docs/errors"
+  },
+  "meta": { "request_id": "req_...", "credits_charged": 0 }
+}
+```
+
+| Code | What the assistant should do |
+|---|---|
+| `private_account` | Say that the account is private |
+| `user_not_found`, `post_not_found`, `item_not_found`, `transcript_not_found` | Check the spelling or the link once, then say that it is not there |
+| `invalid_request`, `invalid_cursor` | Fix the arguments named in the message |
+| `missing_api_key`, `invalid_api_key` | Ask you to check the key in the client's settings |
+| `insufficient_credits`, `key_quota_exceeded` | Stop, and ask you to add credits or raise the cap of the key |
+| `rate_limited`, `concurrency_limited`, `service_busy` | Wait `retry_after_seconds`, then try again |
+| `upstream_unavailable`, `upstream_timeout` | Try again once or twice, then say that it did not work |
+
+An error can also have `doc_url`, `retryable`, `param` and `allowed`. [All codes](https://api.handlehaul.com/docs/errors).
+
+## Retries
+
+The server does not repeat a call for you. `retry_after_seconds` in an error says how long to wait. Speed limits are per account, shared by all its keys and by your REST calls.
+
+## Paging
+
+Lists come in pages. The assistant sends `pagination.next_cursor` back as `cursor`. Each page is one billed call, so say how much you need: "the first page", "the last 50 posts".
+
+- A list can end early. `meta.truncated` is `true` when the API knows that rows are missing.
+- Follow lists do not promise an order. Compare rows by `id`. `meta.order` says how a page is sorted.
+
+Each tool call is one API call, and `meta.credits_charged` has its cost. On Instagram and TikTok lists, a username we have to look up costs 1 extra credit, so numeric ids are cheaper. To limit what an assistant can spend, give it its own key with a monthly cap. [Prices](https://handlehaul.com/pricing).
 
 ## Tools
 
-All tools are read-only and cover public accounts only. Every answer carries `meta.credits_charged` and `meta.credits_remaining`, so the assistant can tell you what a question cost. Lists come in pages: the assistant passes `pagination.next_cursor` back as `cursor`, and each page is billed, so ask for what you need ("the first page", "the 50 most recent").
+All tools are read-only and cover public accounts only. Your client gets the full list, with arguments, from the server.
 
 ### Instagram: accounts
 
-| Tool | What it returns | Credits |
-|---|---|---|
-| `get_profile` | Public profile for a username or numeric id: name, bio, link, category, verified and private flags, follower / following / post counts, picture and the numeric user id. | 1 |
-| `get_following` | Accounts an account follows, about 200 per page. No order is promised. | 1 / page |
-| `get_followers` | Accounts that follow an account, up to 25 per page. No order is promised. | 1 / page |
-| `search_users` | Find accounts by name or username (up to about 40 results). | 1 |
-| `get_account_details` | When an account joined (month and year), its country and how many times it changed username. | 1 |
-| `get_similar_accounts` | Accounts Instagram considers similar (up to about 80). With `with_posts: true`, up to 30, each with thumbnails of its latest posts and why Instagram suggests it, same price. | 1 |
-| `search_following` | Search the accounts an account follows by username or name, without paging the whole list ("does @a follow @b?"). | 1 / page |
+| Tool | What it returns |
+|---|---|
+| `get_profile` | Profile by username or numeric id: id, name, bio, link, category, flags and counts. |
+| `get_following` | Accounts it follows, up to about 200 a page. No order is promised. |
+| `get_followers` | Accounts that follow it, up to 25 a page. No order is promised. |
+| `search_users` | Accounts for a name or username, up to about 40. |
+| `get_account_details` | Month and year it joined, country, and number of username changes. |
+| `get_similar_accounts` | Similar accounts, up to about 80. `with_posts: true` gives up to 30, with their latest posts. |
+| `search_following` | Finds a name in the accounts it follows ("does @a follow @b?"). |
 
 ### Instagram: posts, reels and comments
 
-| Tool | What it returns | Credits |
-|---|---|---|
-| `get_posts` | Posts, newest first, about 12 per page: shortcode, URL, date, type, caption, like / comment / view counts. | 1 / page |
-| `get_reels` | Reels, newest first (`sort: recent`) or most viewed (`sort: views`), with view counts and video URLs. | 1 / page |
-| `get_tagged_posts` | Posts the account is tagged in. | 1 / page |
-| `get_reposts` | Posts the account reposted. | 1 / page |
-| `get_longform_videos` | Long-form videos from the profile's Features tab (separate from posts and reels): title, duration, counts and video URL. Most accounts have none. | 1 / page |
-| `get_post` | One post or reel by shortcode, id or URL: caption, date, counts, media, owner, location and audio. | 1 |
-| `get_post_stats` | Like, comment and view counts for 1 to 20 posts in one call. | 1 |
-| `get_post_insights` | Public insight fields of one post: like and comment counts, media type, creation time, and whether it has run as a boosted ad. | 1 |
-| `get_comments` | Comments on a post, top first, newest first or verified accounts first, about 15 per page. | 1 / page |
-| `get_comment_replies` | Replies to a comment. | 1 / page |
-| `get_comment_likers` | Accounts that liked a comment. | 1 / page |
-| `get_post_likers` | Accounts that liked a post, about 100 per page. | 1 / page |
-| `get_all_post_likers` | Accounts that liked a post, in one call: Instagram returns at most about 100 (up to about 200 on some posts), not the whole list on popular posts. `meta.truncated` says whether the list is partial (null when the post hides its like count). | 1 |
-| `search_posts` | Posts and reels for a keyword, as Instagram ranks them in its top search results, about 10 per page. | 1 / page |
-| `get_post_embed` | Embed data (oEmbed) for a post or reel URL: author, media id, thumbnail and embed HTML; also resolves instagram.com/s/ share links. | 1 |
+| Tool | What it returns |
+|---|---|
+| `get_posts` | Posts, newest first, about 12 a page, with counts. |
+| `get_reels` | Reels, about 12 a page, by date (`sort: recent`) or views (`sort: views`). |
+| `get_tagged_posts` | Posts the account is tagged in. |
+| `get_reposts` | Posts the account reposted. |
+| `get_longform_videos` | Long videos from the Features tab. Most accounts have none. |
+| `get_post` | One post or reel by shortcode, id or link: caption, date, counts, media, owner, place and audio. |
+| `get_post_stats` | Likes, comments and views for 1 to 20 posts in one call. |
+| `get_post_insights` | Likes, comments, type, creation time, and if it ran as a boosted ad. |
+| `get_comments` | Comments, about 15 a page: `top`, `newest` or `verified` first. |
+| `get_comment_replies` | Replies to a comment. |
+| `get_comment_likers` | Accounts that liked a comment. |
+| `get_post_likers` | Accounts that liked a post, about 100 a page. |
+| `get_all_post_likers` | Accounts that liked a post, in one call. Usually about 100 to 200 at most: check `meta.truncated`. |
+| `search_posts` | Top posts and reels for a keyword, about 10 a page. |
+| `get_post_embed` | Embed data for a post or reel link. Also opens instagram.com/s/ share links. |
 
 ### Instagram: stories, highlights and Add Yours
 
-| Tool | What it returns | Credits |
-|---|---|---|
-| `get_stories` | Stories posted in the last 24 hours, with media URLs and expiry times. | 1 |
-| `get_story` | One story by numeric id. | 1 |
-| `get_highlights` | Story highlights (id, title, item count, cover). | 1 |
-| `get_highlight_stories` | The stories inside one highlight. | 1 / page |
-| `get_add_yours_template` | An Add Yours sticker template (its id is `add_yours.template_id` on a story): who started it, its prompt and when. | 1 |
-| `get_add_yours_participants` | Accounts whose live story uses an Add Yours template. | 1 / page |
-| `get_add_yours_stories` | The Add Yours stories of up to 20 participants in one call. | 1 |
+| Tool | What it returns |
+|---|---|
+| `get_stories` | Stories from the last 24 hours, with media links and expiry times. |
+| `get_story` | One story by numeric id. |
+| `get_highlights` | Story highlights: id, title, item count and cover. |
+| `get_highlight_stories` | The stories inside one highlight. |
+| `get_add_yours_template` | Who started an Add Yours sticker, its text and when. The id is `add_yours.template_id` on a story. |
+| `get_add_yours_participants` | Accounts with a live story that uses the template. |
+| `get_add_yours_stories` | Add Yours stories of up to 20 participants in one call. |
 
 ### Instagram: hashtags, places and audio
 
-| Tool | What it returns | Credits |
-|---|---|---|
-| `search_hashtags` | Hashtags matching a word, with post counts. | 1 |
-| `get_hashtag` | One hashtag and its post count. | 1 |
-| `get_hashtag_posts` | Top posts for a hashtag. | 1 / page |
-| `search_places` | Places by name, or near a point with `lat` and `lng`. | 1 |
-| `get_place` | One place: name, category, address, city, coordinates, phone and website. | 1 |
-| `get_place_posts` | Top or most recent posts tagged at a place. | 1 / page |
-| `search_audio` | Songs and original audio used in Reels. | 1 |
-| `get_trending_audio` | Audio trending on Reels right now. | 1 / page |
-| `get_audio` | One song or original audio: title, artist, duration and how many reels use it. | 1 |
-| `get_audio_reels` | Reels that use a given audio. | 1 / page |
+| Tool | What it returns |
+|---|---|
+| `search_hashtags` | Hashtags matching a word, with post counts. |
+| `get_hashtag` | One hashtag and its post count. |
+| `get_hashtag_posts` | Top posts for a hashtag. |
+| `search_places` | Places by name, or near a point with `lat` and `lng`. |
+| `get_place` | One place: name, category, address, coordinates, phone and website. |
+| `get_place_posts` | Top or most recent posts tagged at a place. |
+| `search_audio` | Songs and original audio used in Reels. |
+| `get_trending_audio` | Audio that is trending on Reels. |
+| `get_audio` | One song or original audio: title, artist, duration and number of reels. |
+| `get_audio_reels` | Reels that use an audio. |
 
 ### TikTok
 
-| Tool | What it returns | Credits |
-|---|---|---|
-| `tiktok_get_profile` | Public profile for a handle, numeric id or secUid: nickname, bio, link, region, verified and private flags, follower / following / like / video counts, ids. | 1 |
-| `tiktok_get_posts` | Videos and photo posts, newest first, about 16 per page, with view / like / comment / share / save counts, music and hashtags. | 1 / page |
-| `tiktok_get_reposts` | Videos the account reposted, up to 30 per page. | 1 / page |
-| `tiktok_get_liked` | Videos the account liked (when its liked list is public). | 1 / page |
-| `tiktok_get_followers` | Followers, about 30 per page, each with follower and video counts. | 1 / page |
-| `tiktok_get_following` | Accounts the account follows, about 30 per page. | 1 / page |
-| `tiktok_get_playlists` | Public playlists: id, name, video count and cover. | 1 / page |
-| `tiktok_get_stories` | Stories the account has up right now. | 1 |
-| `tiktok_get_suggested` | Accounts TikTok suggests alongside this one (up to about 30, one page). | 1 |
-| `tiktok_get_post` | One video or photo post by id or URL: caption, date, duration, media, counts, author, music, hashtags, whether it has captions. | 1 |
-| `tiktok_get_comments` | Top-level comments in TikTok's order, about 20 per page, with like and reply counts. | 1 / page |
-| `tiktok_get_comment_replies` | Replies to a comment. | 1 / page |
-| `tiktok_get_transcript` | Transcript from the video's captions: full text, timed segments and available languages. A video without captions answers `available: false` and still costs 1 credit. | 1 |
-| `tiktok_get_music` | One sound by id or URL: title, artist, duration, cover and how many posts use it. | 1 |
-| `tiktok_get_music_posts` | Posts that use a sound, up to 30 per page. | 1 / page |
-| `tiktok_get_hashtag` | One hashtag: id, post count and view count. | 1 |
-| `tiktok_get_hashtag_posts` | Posts under a hashtag, up to 30 per page. | 1 / page |
-| `tiktok_search` | Search by keyword: top, users, videos, photo posts, live or sounds, with an optional country. | 1 / page |
+| Tool | What it returns |
+|---|---|
+| `tiktok_get_profile` | Profile by handle, numeric id or secUid: ids, bio, link, region, flags and counts. |
+| `tiktok_get_posts` | Videos and photo posts, about 16 a page, newest first after any pinned posts. |
+| `tiktok_get_reposts` | Videos it reposted, up to 30 a page. |
+| `tiktok_get_liked` | Videos it liked, when that list is public. |
+| `tiktok_get_followers` | Accounts that follow it, about 30 a page, with their counts. No order is promised. |
+| `tiktok_get_following` | Accounts it follows, about 30 a page. No order is promised. |
+| `tiktok_get_playlists` | Public playlists: id, name, video count and cover. |
+| `tiktok_get_stories` | Stories that are live now. |
+| `tiktok_get_suggested` | Accounts TikTok suggests next to this one, up to about 30. |
+| `tiktok_get_post` | One video or photo post by id or link: caption, date, media, counts, author, sound and hashtags. |
+| `tiktok_get_comments` | Comments, about 20 a page, with like and reply counts. |
+| `tiktok_get_comment_replies` | Replies to a comment. |
+| `tiktok_get_transcript` | Text and timed segments from the captions. Without captions: `available: false`, still 1 credit. |
+| `tiktok_get_music` | One sound by id or link: title, artist, duration and number of posts. |
+| `tiktok_get_music_posts` | Posts that use a sound, up to 30 a page. |
+| `tiktok_get_hashtag` | One hashtag: id, posts and views. |
+| `tiktok_get_hashtag_posts` | Posts under a hashtag, up to 30 a page. |
+| `tiktok_search` | Top results, users, videos, photos, live or sounds for a keyword, by country. |
 
 ### YouTube (beta)
 
-| Tool | What it returns | Credits |
-|---|---|---|
-| `youtube_get_channel` | A channel by @handle, UC… id or URL: title, handle, description, subscriber, view and video counts, avatar and banner. | 1 |
-| `youtube_get_channel_videos` | A channel's latest videos (about 30) or Shorts (up to about 48), newest first, one page. | 1 |
-| `youtube_get_playlist` | Videos in a playlist, up to 50, one page. | 1 |
-| `youtube_get_video` | One video or Short by id or URL: title, description, date, duration, tags and counts. | 1 |
-| `youtube_get_comments` | Comments on a video, top or newest first, about 20 per page. | 1 / page |
-| `youtube_get_comment_replies` | Replies to a comment, oldest first. | 1 / page |
-| `youtube_get_transcript` | Transcript from the video's captions, with timed segments. | 1 |
-| `youtube_search` | Search for videos, channels or playlists, 20 per page. | 1 / page |
+| Tool | What it returns |
+|---|---|
+| `youtube_get_channel` | Channel by @handle, id or link: title, description, counts, avatar and banner. |
+| `youtube_get_channel_videos` | Latest videos (about 30) or Shorts (up to about 48), one page. |
+| `youtube_get_playlist` | Videos in a playlist, up to 50, one page. |
+| `youtube_get_video` | One video or Short by id or link: title, description, date, duration, tags and counts. |
+| `youtube_get_comments` | Comments, about 20 a page: `top` or `newest` first. |
+| `youtube_get_comment_replies` | Replies to a comment, oldest first. |
+| `youtube_get_transcript` | Text and timed segments from the captions. |
+| `youtube_search` | Videos, channels or playlists for a keyword, 20 a page. |
 
 ### Reddit (beta)
 
-| Tool | What it returns | Credits |
-|---|---|---|
-| `reddit_get_subreddit` | A subreddit: name, id, description, weekly visitors and weekly contributions. | 1 |
-| `reddit_get_subreddit_posts` | Posts in a subreddit, hot, new, top (by hour, day, week, month, year or all) or rising, up to 100 in one call. | 1 |
-| `reddit_get_post_comments` | Comments on a post, replies included, up to 100 in one call. | 1 |
-| `reddit_get_user` | A Reddit account: post and comment karma, cake day and avatar. | 1 |
-| `reddit_search` | Search posts by keyword, up to 100 results in one call. | 1 |
+| Tool | What it returns |
+|---|---|
+| `reddit_get_subreddit` | One subreddit: name, id, description, weekly visitors and contributions. |
+| `reddit_get_subreddit_posts` | Posts, up to 100 in one call: `hot`, `new`, `top` or `rising`. |
+| `reddit_get_post_comments` | Comments on a post with their replies, up to 100 in one call. |
+| `reddit_get_user` | One account: karma, cake day and avatar. |
+| `reddit_search` | Posts for a keyword, up to 100 in one call. |
 
 ### X (beta)
 
-| Tool | What it returns | Credits |
-|---|---|---|
-| `x_get_user` | A public X (Twitter) profile: name, bio, verification and exact follower, following and post counts. | 1 |
-| `x_get_user_posts` | An account's latest posts and reposts, with likes, views, media and links. | 1 / page |
-| `x_get_post` | One post by id or link: full text, author, counts, media, and the post it quotes or reposts. | 1 |
+| Tool | What it returns |
+|---|---|
+| `x_get_user` | Profile: name, bio, verification and counts. |
+| `x_get_user_posts` | Latest posts and reposts, with counts, media and links. |
+| `x_get_post` | One post by id or link, with the post it quotes or reposts. |
 
 ### Telegram, Bluesky and Pinterest (beta)
 
-| Tool | What it returns | Credits |
-|---|---|---|
-| `telegram_get_channel_posts` | Posts of a public Telegram channel, newest first, about 20 per page: text, date and views. | 1 / page |
-| `bluesky_get_user` | A Bluesky profile by handle, did:plc id or link: name, bio, avatar and follower, following and post counts. | 1 |
-| `bluesky_get_user_posts` | An account's posts and reposts, newest first, up to 100 per page. | 1 / page |
-| `bluesky_get_user_followers` | An account's followers, up to 100 per page. | 1 / page |
-| `pinterest_get_user` | A Pinterest profile: name, bio, website and follower, board and pin counts. | 1 |
-| `pinterest_search` | Search pins by keyword, about 20 per page, with full-size images. | 1 / page |
+| Tool | What it returns |
+|---|---|
+| `telegram_get_channel_posts` | Posts of a public channel, newest first, about 20 a page: text, date and views. |
+| `bluesky_get_user` | Profile by handle, did or link: name, bio, avatar and counts. |
+| `bluesky_get_user_posts` | Posts and reposts, newest first, up to 100 a page. |
+| `bluesky_get_user_followers` | Accounts that follow it, up to 100 a page. |
+| `pinterest_get_user` | Profile: name, bio, website and counts. |
+| `pinterest_search` | Pins for a keyword, about 20 a page, with images. |
 
 ### Threads (beta)
 
-| Tool | What it returns | Credits |
-|---|---|---|
-| `threads_get_user` | A public Threads profile by username or link: name, bio, bio links, avatar, verification, private flag and exact follower count. | 1 |
-| `threads_get_user_posts` | An account's latest few posts (usually 4 to 6, one page, no older pages), newest first: text, date, likes, replies, reposts, quotes, shares and media. | 1 |
-| `threads_get_post` | One post by its full threads.com link: text, date, counts, views and media, plus the author's follow-up posts and the top replies Threads shows first (up to about 30). | 1 |
-| `threads_search` | Search posts by keyword, about 10, one page, in Threads' own order. | 1 |
-| `threads_search_users` | Find accounts by username or display name, up to 10, one page. | 1 |
+| Tool | What it returns |
+|---|---|
+| `threads_get_user` | Profile: name, bio, links, avatar, flags and follower count. |
+| `threads_get_user_posts` | The latest few posts (usually 4 to 6), one page. |
+| `threads_get_post` | One post by its full link, with the author's follow-ups and up to about 30 replies. |
+| `threads_search` | Posts for a keyword, about 10, one page. |
+| `threads_search_users` | Accounts for a name, up to 10, one page. |
 
 ### Twitch, Snapchat, Facebook, SoundCloud and Linktree (beta)
 
-| Tool | What it returns | Credits |
-|---|---|---|
-| `twitch_get_channel` | A Twitch channel by name or link: bio, exact follower count, partner status, whether it is live now, its last stream, social links, latest past broadcasts and clips, top clips and similar channels. | 1 |
-| `twitch_get_channel_videos` | A channel's videos, 20 per page, newest or most viewed first, optionally only past broadcasts, highlights or uploads: title, date, duration, views and game. | 1 / page |
-| `snapchat_get_user` | A public Snapchat profile by username or link: name, bio, website, category, subscriber count, related accounts, and when Snapchat shows them, highlights and Spotlight videos. | 1 |
-| `snapchat_get_spotlight` | One Spotlight video by id or link: creator, caption, date, video and poster image, and views, likes, comments and shares. | 1 |
-| `facebook_get_profile` | A public Facebook Page or profile by name or link: category, verification, bio, intro lines, website, email, phone, address, followers (as Facebook rounds them) and rating. | 1 |
-| `facebook_search_pages` | Pages matching a name, up to 15, one page: category, verification, exact like count and the linked Instagram account with its follower count. | 1 |
-| `soundcloud_get_user` | A public SoundCloud profile by username or link: name, bio, city, country, verification and exact follower / following / track / playlist / like counts. | 1 |
-| `linktree_get_user` | A public Linktree page by username or link: name, bio, avatar, every link in page order (title, URL, type) and the social links. | 1 |
+| Tool | What it returns |
+|---|---|
+| `twitch_get_channel` | Channel: bio, followers, live or not, last stream, recent videos, clips and similar channels. |
+| `twitch_get_channel_videos` | Past broadcasts, highlights and uploads, 20 a page, by date or views. |
+| `snapchat_get_user` | Public profile: name, bio, category, subscribers, related accounts, highlights and Spotlight videos. |
+| `snapchat_get_spotlight` | One Spotlight video: creator, caption, date, video link and counts. |
+| `facebook_get_profile` | Page or profile by name or link: category, bio, contact details, followers and rating. |
+| `facebook_search_pages` | Pages for a name, up to 15, one page, with the linked Instagram account. |
+| `soundcloud_get_user` | Profile: name, bio, city, country and counts. |
+| `linktree_get_user` | Page: name, bio, avatar, every link in page order and the social links. |
 
-Platform pages in the REST docs: [YouTube](https://api.handlehaul.com/docs/youtube-api), [Reddit](https://api.handlehaul.com/docs/reddit-api), [X](https://api.handlehaul.com/docs/x-api), [Telegram](https://api.handlehaul.com/docs/telegram-api), [Bluesky](https://api.handlehaul.com/docs/bluesky-api), [Pinterest](https://api.handlehaul.com/docs/pinterest-api), [Threads](https://api.handlehaul.com/docs/threads-api), [Twitch](https://api.handlehaul.com/docs/twitch-api), [Snapchat](https://api.handlehaul.com/docs/snapchat-api), [Facebook](https://api.handlehaul.com/docs/facebook-api), [SoundCloud](https://api.handlehaul.com/docs/soundcloud-api), [Linktree](https://api.handlehaul.com/docs/linktree-api).
+### Account and links
 
-### Utilities
+| Tool | What it returns |
+|---|---|
+| `resolve_instagram_url` | What an instagram.com link points to: its type, ids and the tool to call next. Free. |
+| `get_balance` | Your plan, credits, speed limits and the use of this key. Free. |
 
-| Tool | What it returns | Credits |
-|---|---|---|
-| `resolve_instagram_url` | Any instagram.com link (profile, post, reel, story, highlight, hashtag, place, audio) turned into its type, ids and the tool to call next. | 0 |
-| `get_balance` | Your plan, credit balance, rate limits and this key's usage this month. | 0 |
+## Test keys
 
-Instagram follower and following lists do not promise an order: compare rows by `id`. If your product needs the latest follows first, [contact us](https://handlehaul.com/contact).
-
-The live tool list is always at <https://api.handlehaul.com/mcp/server-card> and in the server's own `tools/list`.
-
-## Limits and spending
-
-Tool calls share your account's [rate limits](https://api.handlehaul.com/docs/rate-limits), credit balance and per-key caps with your REST calls. To cap what an assistant can spend, create a separate key for it in the dashboard with a monthly credit cap; calls past the cap answer `key_quota_exceeded` and are not charged.
+Keys that start with `hh_test_` return sample data and cost nothing. Use one to check your setup.
 
 ## Links
 
-- Website: <https://handlehaul.com>
-- MCP setup guide: <https://api.handlehaul.com/docs/mcp>
-- REST API docs: <https://api.handlehaul.com/docs>
-- OpenAPI 3.1: <https://api.handlehaul.com/openapi.json>
-- Server card: <https://api.handlehaul.com/mcp/server-card>
-- AI catalog: <https://api.handlehaul.com/.well-known/ai-catalog.json>
-- Official MCP Registry name: `com.handlehaul/social-data`
-- Claude Agent Skill: <https://github.com/handlehaul/handlehaul-skill>
-- JavaScript / TypeScript SDK: <https://github.com/handlehaul/handlehaul-js>
-- Python SDK: <https://github.com/handlehaul/handlehaul-python>
-- Status: <https://api.handlehaul.com/status>
-- Support: support@handlehaul.com
+- [MCP guide](https://api.handlehaul.com/docs/mcp), [API docs](https://api.handlehaul.com/docs) and [OpenAPI document](https://api.handlehaul.com/openapi.json)
+- [JavaScript SDK and CLI](https://github.com/handlehaul/handlehaul-js), [Python SDK](https://github.com/handlehaul/handlehaul-python) and [agent skill](https://github.com/handlehaul/handlehaul-skill)
+- [Try the tools on Glama](https://glama.ai/mcp/connectors/com.handlehaul/social-data), and the [server card](https://api.handlehaul.com/mcp/server-card). Name in the MCP Registry: `com.handlehaul/social-data`
+- [Changelog](CHANGELOG.md)
+- Support: [support@handlehaul.com](mailto:support@handlehaul.com)
 
-## License
-
-MIT for the contents of this repository (docs and metadata). Use of the hosted API is subject to the [HandleHaul API terms](https://api.handlehaul.com/terms) and [acceptable use policy](https://api.handlehaul.com/docs/acceptable-use).
+This repository holds the guide and the registry entry ([`server.json`](server.json)). The server itself is not in it.
 
 HandleHaul is operated by Oxynlabs, LLC and is not affiliated with Instagram, Meta, TikTok, YouTube, Google, Reddit, X, Telegram, Bluesky, Pinterest, Threads, Twitch, Snapchat, Facebook, SoundCloud or Linktree.
+
+MIT © Oxynlabs, LLC, for the files in this repository. The hosted server is covered by the [API terms](https://api.handlehaul.com/terms) and the [acceptable use policy](https://api.handlehaul.com/docs/acceptable-use).
